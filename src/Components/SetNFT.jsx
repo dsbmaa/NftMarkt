@@ -1,99 +1,117 @@
 import { React, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 
-export function SetNFT({signer, contract}) {
+export function SetNFT() {
 
-    const [image, setImage] = useState()
-    const [name, setName] = useState()
-    const [desc, setDesc] = useState()
-    const [price, setPrice] = useState()
-    const [amount, setAmount] = useState()
-   const HandleSubmit = (e) => {
+    const { signer, contract } = useOutletContext();
+
+    const [image, setImage] = useState('');
+    const [name, setName] = useState('');
+    const [desc, setDesc] = useState('');
+    const [amount, setAmount] = useState('');
+    const [loading, setLoading] = useState(false);
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (!contract || !signer) {
+            alert("Подключите кошелёк!");
+            return;
+        }
+
+        if (!image || !name || !desc || !amount) {
+            alert("Заполните все поля!");
+            return;
+        }
+
+        if (Number(amount) <= 0) {
+            alert("Количество должно быть больше нуля!");
+            return;
+        }
+
+        setLoading(true);
+
+        try {
+            const connectedContract = contract.connect(signer);
+
+            const tx = await connectedContract.setNft(
+                image,
+                name,
+                desc,
+                BigInt(amount)
+            );
+
+            const receipt = await tx.wait();
+            console.log('Транзакция:', receipt);
+            alert('NFT успешно создано!');
+
+            setImage('');
+            setName('');
+            setDesc('');
+            setAmount('');
+        } catch (error) {
+            console.error('Ошибка при создании NFT:', error);
+            alert(`Ошибка: ${error.reason || error.message || 'Неизвестная ошибка'}`);
+        } finally {
+            setLoading(false);
+        }
     };
-    
-   const setNFT= async(
-      _image,
-      _name,
-      _desc,
-      _price,
-      _amount
-   ) =>{
-       if (!contract || !signer) {
-        alert("Подключите кошелёк!");
-        return;
-      }
-      try{
-         const tx = await contract.connect(signer).setNFT(
-            _image,
-            _name, 
-            _desc,
-            _price,
-            _amount
-         );
-         await tx.wait();
-         alert("Успех!")
-      }
-      catch(error){
-         console.error(error)
-      }
 
-   }
-
-
-    return(
-        <>
-        <form onSubmit={HandleSubmit}>
-        <h1>Создание NFT</h1>
-        <div>
-           <input 
-           className='input'
-           type='address'
-           placeholder='URL Изображения'
-           onChange={(e) => setImage(e.target.value)}
-           />
+    return (
+        <div className="set-nft-form">
+            <h1>Создание NFT</h1>
+            <form onSubmit={handleSubmit}>
+                <div>
+                    <input
+                        className="input"
+                        type="text"
+                        placeholder="URL изображения"
+                        value={image}
+                        onChange={(e) => setImage(e.target.value)}
+                        disabled={loading}
+                    />
+                </div>
+                <div>
+                    <input
+                        className="input"
+                        type="text"
+                        placeholder="Название NFT"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        disabled={loading}
+                    />
+                </div>
+                <div>
+                    <input
+                        className="input"
+                        type="text"
+                        placeholder="Описание NFT"
+                        value={desc}
+                        onChange={(e) => setDesc(e.target.value)}
+                        disabled={loading}
+                    />
+                </div>
+                <div>
+                    <input
+                        className="input"
+                        type="number"
+                        placeholder="Количество NFT"
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                        min="1"
+                        disabled={loading}
+                    />
+                </div>
+                <button
+                    className="set-button"
+                    type="submit"
+                    disabled={loading}
+                >
+                    {loading ? 'Создание...' : 'Создать NFT'}
+                </button>
+            </form>
         </div>
-        <div>
-           <input 
-           className='input'
-           type='text'
-           placeholder='Название NFT '
-           onChange={(e) => setName(e.target.value)}/> 
-        </div>
-        <div>
-           <input 
-           className='input'
-           type='text'
-           placeholder='Описание NFT '
-           onChange={(e) => setDesc(e.target.value)}/> 
-        </div>
-        <div>
-           <input 
-           className='input'
-           type='text'
-           placeholder='Цена'
-           onChange={(e) => setPrice(e.target.value)}/> 
-           
-        </div>
-        <div>
-           <input 
-           className='input'
-           type='text'
-           placeholder='Колличество NFT '
-           onChange={(e) => setAmount(e.target.value)}/> 
-           
-        </div>
-        <button 
-        className='set-button'
-        onClick={()=> setNFT(
-            image,
-            name,
-            desc,
-            price, 
-            amount
-            )}>Создать</button>
-        </form>
-        </>
-        
     );
 }
+
 export default SetNFT;

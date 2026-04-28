@@ -433,6 +433,11 @@ contract Contract is ERC20, ERC1155, ERC1155Holder{
     function getNFT ( uint _id ) public view returns (NFT memory) {
         return nft[msg.sender][_id];
     }
+
+    function getFullNftById(uint _id) public view returns (NFT memory) {
+        return allNFT[_id];
+    }
+
     function getNftInStore( uint _NftIndexInStore ) public view returns (NftInStore memory) {
         return NftStore[_NftIndexInStore];
     }

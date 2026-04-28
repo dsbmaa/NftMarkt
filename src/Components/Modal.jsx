@@ -1,10 +1,10 @@
 // Modal.jsx
 import * as Dialog from '@radix-ui/react-dialog';
-import './Modal.css'
+import './Modal.css';
 
-export function Modal({ isOpen, onClose, title, children }) {
+export function Modal({ isOpen, onOpenChange, title, children }) {
   return (
-    <Dialog.Root open={isOpen} onOpenChange={onClose}>
+    <Dialog.Root open={isOpen} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="modal-overlay" />
         <Dialog.Content className="modal">

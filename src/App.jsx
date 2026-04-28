@@ -1,4 +1,4 @@
-import { React, useState, useEffect } from 'react';
+import { React, useMemo, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { ethers } from 'ethers';
 
@@ -13,43 +13,38 @@ import ContractAbi from './blockchein/artifacts/contracts/Contract.sol/Contract.
 
 import './App.css';
 
-const CONTRACT_ADDRESS = ''; // ← укажите адрес после деплоя контракта
+const CONTRACT_ADDRESS = ContractAbi.address;
 
 function App() {
 
   const [signer, setSigner] = useState(null)
-  const [provider, setProvider] = useState()
 
-  const [contract, setContract] = useState()
-  const [account, setAccount] = useState()
+  const provider = useMemo(() => {
+    if (!window.ethereum) {
+      return null;
+    }
 
-  useEffect(()=>{
-    if(window.ethereum){
-      const provider = new ethers.BrowserProvider(window.ethereum)
-      setProvider(provider)
-    }
-    else{
-      alert("Загрузите метамаск")
-    }
-  },[])
+    return new ethers.BrowserProvider(window.ethereum);
+  }, []);
 
-  useEffect(()=>{
-    if (provider && CONTRACT_ADDRESS) {
-      const new_nftmarket = new ethers.Contract(CONTRACT_ADDRESS, ContractAbi.abi, provider)
-      setContract(new_nftmarket)
+  const contract = useMemo(() => {
+    if (!provider || !CONTRACT_ADDRESS) {
+      return null;
     }
-  },[provider])
+
+    return new ethers.Contract(CONTRACT_ADDRESS, ContractAbi.abi, provider);
+  }, [provider]);
 
   return (
     <div className="App">
 
 
       <Routes>
-        <Route element={<Header signer={signer} setSigner={setSigner} setProvider={setProvider} provider={provider} />}>
-          <Route index element={<MainMenu />} /> 
+        <Route element={<Header signer={signer} setSigner={setSigner} provider={provider} contract={contract} />}>
+          <Route index element={<MainMenu />} />
           <Route path='auction' element={<Auction />}/>
           <Route path='profile' element={<Profile />}/>
-          <Route path='set-nft' element={<SetNFT signer={signer} contract={contract}/>}/>
+          <Route path='set-nft' element={<SetNFT />}/>
           <Route path='set-collection' element={<SetCollection />}/>
         </Route>
       </Routes>
